@@ -1,5 +1,3 @@
-const path = window.require('path');
-
 // Initialize application data
 let entries = [];
 let story = new Story();
@@ -45,31 +43,31 @@ function handleResizerMouseDown(e) {
         isResizing = true;
         currentResizer = e.target;
         startX = e.clientX;
-        
+
         // Get the scene content container
         const sceneContent = currentResizer.closest('.scene-content');
         const summarySection = sceneContent.querySelector('.summary-section');
         startWidth = summarySection.offsetWidth;
-        
+
         // Add resizing class for visual feedback
         document.body.classList.add('resizing');
-        
+
         e.preventDefault();
     }
 }
 
 function handleResizerMouseMove(e) {
     if (!isResizing || !currentResizer) return;
-    
+
     const deltaX = e.clientX - startX;
     const sceneContent = currentResizer.closest('.scene-content');
     const summarySection = sceneContent.querySelector('.summary-section');
-    
+
     // Calculate new width
     const newWidth = startWidth + deltaX;
     const containerWidth = sceneContent.offsetWidth;
     const newPercentage = Math.max(10, Math.min(80, (newWidth / containerWidth) * 100));
-    
+
     // Update the global percentage
     summaryWidthPercentage = newPercentage;
 
@@ -78,7 +76,7 @@ function handleResizerMouseMove(e) {
 
     // Apply to all scenes
     updateAllSceneDividers();
-    
+
     e.preventDefault();
 }
 
@@ -93,14 +91,14 @@ function handleResizerMouseUp(e) {
 function updateAllSceneDividers() {
     // Update all summary sections to use the new percentage with direct styles
     const summarySections = document.querySelectorAll('.scene-section.summary-section');
-    
+
     summarySections.forEach(section => {
         // Apply the width directly as inline styles
         section.style.flexBasis = `${summaryWidthPercentage}%`;
         section.style.minWidth = `${summaryWidthPercentage}%`;
         section.style.maxWidth = `${summaryWidthPercentage}%`;
     });
-    
+
     // Also update the text sections to fill the remaining space
     const textSections = document.querySelectorAll('.scene-section.text-section');
     textSections.forEach(section => {
@@ -126,18 +124,18 @@ function createVerticalResizer() {
 function initializeApp() {
     // Start with blank project
     initializeBlankProject();
-    
+
     // Render the UI
     renderEntries();
     renderStory();
-    
+
     document.getElementById('new-project-btn').addEventListener('click', newProject);
     document.getElementById('save-btn').addEventListener('click', saveProject);
 
     // Add event listeners for the main buttons
     document.getElementById('add-entry-btn').addEventListener('click', addNewEntry);
     document.getElementById('add-chapter-btn').addEventListener('click', addNewChapter);
-    
+
     // Add event listeners for dialog
     document.getElementById('dialog-save').addEventListener('click', saveEntryDialog);
     document.getElementById('dialog-cancel').addEventListener('click', closeEntryDialog);
@@ -151,17 +149,17 @@ function initializeApp() {
     });
 
     document.getElementById('add-detail-btn').addEventListener('click', addDetailField);
-    
+
     // Add event listeners for save/load
     document.getElementById('save-btn').addEventListener('click', saveProject);
     document.getElementById('load-btn').addEventListener('click', loadProject);
     document.getElementById('load-file-input').addEventListener('change', handleFileLoad);
-    
+
     // Add event listener for project title
     document.getElementById('project-title').addEventListener('input', function() {
         projectTitle = this.value || "Untitled Project";
     });
-    
+
     // Close dialog when clicking overlay
     document.getElementById('dialog-overlay').addEventListener('click', function(e) {
         if (e.target === this) {
@@ -207,18 +205,17 @@ function initializeApp() {
     // Add beforeunload listener to warn about unsaved changes
     window.addEventListener('beforeunload', function(e) {
         if (hasUnsavedChanges) {
-            // Show custom confirmation dialog instead of browser default
             e.preventDefault();
-            showUnsavedChangesDialog();
-            return false;
+            e.returnValue = ''; // For modern browsers
+            return ''; // For older browsers
         }
     });
-    
+
     // Add these event listeners in initializeApp function
     document.getElementById('detail-dialog-save').addEventListener('click', saveDetailDialog);
     document.getElementById('detail-dialog-cancel').addEventListener('click', closeDetailDialog);
     document.getElementById('detail-dialog-close').addEventListener('click', closeDetailDialog);
-    
+
     // Radio button listeners
     document.getElementById('value-type-text').addEventListener('change', showTextField);
     document.getElementById('value-type-combobox').addEventListener('change', showComboboxField);
@@ -274,7 +271,7 @@ function initializeApp() {
           }
           return;
         }
-      
+
         const sceneBtn = e.target.closest('.delete-scene-btn');
         if (sceneBtn) {
           const chapterIndex = parseInt(sceneBtn.dataset.chapterIndex, 10);
@@ -342,7 +339,7 @@ function showGenericConfirmationDialog(title, message, confirmCallback) {
     document.getElementById('confirmation-overlay').querySelector('.dialog-header').textContent = title;
     document.getElementById('confirmation-message').textContent = message;
     document.getElementById('confirmation-overlay').classList.add('show');
-    
+
     // Store the callback for the confirm button
     currentConfirmCallback = confirmCallback;
 }
@@ -389,7 +386,7 @@ function addSampleStory() {
 function addNewEntry() {
     // Create a temporary entry with default values
     const newEntry = new Entry("", "", false, "");
-    
+
     // Open dialog for the new entry with index -1 (indicates new entry)
     openEntryDialogForNew(newEntry);
 }
@@ -397,25 +394,25 @@ function addNewEntry() {
 function openEntryDialogForNew(entry) {
     currentEditingEntry = entry;
     currentEditingIndex = -1; // -1 indicates this is a new entry, not editing existing
-    
+
     // Populate dialog fields with default/empty values
     document.getElementById('dialog-title').value = entry.title;
     document.getElementById('dialog-type-input').value = ""; // Changed: Keep type field blank
     document.getElementById('dialog-global').checked = entry.global;
     document.getElementById('dialog-description').value = ""; // Changed: Keep description blank
-    
+
     // Clear details since this is a new entry
     renderDetailsInDialog();
-    
+
     // Show dialog
     document.getElementById('dialog-overlay').classList.add('show');
 
     // Populate entry type dropdown
     populateEntryTypeDropdown();
 
-    // Setup entry type combobox functionality  
+    // Setup entry type combobox functionality
     setupEntryTypeCombobox();
-    
+
     // Focus on the title field for immediate editing
     setTimeout(() => {
         document.getElementById('dialog-title').focus();
@@ -440,7 +437,7 @@ function addNewScene(chapterIndex) {
 function renderEntries() {
     const entriesList = document.getElementById('entries-list');
     entriesList.innerHTML = '';
-    
+
     if (entries.length === 0) {
         const emptyState = document.createElement('div');
         emptyState.className = 'empty-state';
@@ -454,7 +451,7 @@ function renderEntries() {
         entryDiv.className = 'entry-item';
         entryDiv.draggable = true;
         entryDiv.dataset.index = index;
-        
+
         entryDiv.innerHTML = `
             <div class="entry-title">
                 <span>${entry.title}</span>
@@ -462,18 +459,18 @@ function renderEntries() {
             </div>
             <div class="entry-description">${entry.description}</div>
         `;
-        
+
         // Add click event listener to open dialog
         entryDiv.addEventListener('click', function() {
             openEntryDialog(entry, index);
         });
-        
+
         // Add drag and drop event listeners
         entryDiv.addEventListener('dragstart', handleDragStart);
         entryDiv.addEventListener('dragover', handleDragOver);
         entryDiv.addEventListener('drop', handleDrop);
         entryDiv.addEventListener('dragend', handleDragEnd);
-        
+
         entriesList.appendChild(entryDiv);
     });
 
@@ -483,23 +480,23 @@ function renderEntries() {
 function openEntryDialog(entry, index) {
     currentEditingEntry = entry;
     currentEditingIndex = index;
-    
+
     // Populate dialog fields
     document.getElementById('dialog-title').value = entry.title;
     document.getElementById('dialog-type-input').value = entry.type;
     document.getElementById('dialog-global').checked = entry.global;
     document.getElementById('dialog-description').value = entry.description;
-    
+
     // Populate details
     renderDetailsInDialog();
-    
+
     // Show dialog
     document.getElementById('dialog-overlay').classList.add('show');
 
     // Populate entry type dropdown
     populateEntryTypeDropdown();
 
-    // Setup entry type combobox functionality  
+    // Setup entry type combobox functionality
     setupEntryTypeCombobox();
 }
 
@@ -515,16 +512,16 @@ function saveEntryDialog() {
     const typeInput = document.getElementById('dialog-type-input');
     const globalInput = document.getElementById('dialog-global');
     const descriptionInput = document.getElementById('dialog-description');
-    
+
     // Always ensure inputs are enabled at the start of validation
     const allInputs = [titleInput, typeInput, globalInput, descriptionInput];
     allInputs.forEach(input => {
         if (input) input.disabled = false;
     });
-    
+
     // Validate required fields
     const title = titleInput.value.trim();
-    
+
     if (!title) {
         // Show error message without disabling inputs
         showStatusMessage('Title is required', 'error');
@@ -532,18 +529,18 @@ function saveEntryDialog() {
         titleInput.select();
         return; // Stop here, but keep inputs enabled
     }
-    
+
     // If we get here, validation passed
     try {
         // Get other values
         const type = typeInput.value.trim();
         const isGlobal = globalInput.checked;
         const description = document.getElementById('dialog-description').value.trim();
-        
+
         if (currentEditingIndex === -1) {
             // Creating new entry
             const newEntry = new Entry(title, type, isGlobal, description);
-            
+
             // Add details if any exist
             const detailElements = document.querySelectorAll('.detail-display-item');
             detailElements.forEach(detailElement => {
@@ -551,10 +548,10 @@ function saveEntryDialog() {
                 const detailValue = detailElement.querySelector('.detail-value').textContent;
                 newEntry.addDetail(detailTitle, detailValue);
             });
-            
+
             // Add to entries array
             entries.push(newEntry);
-            
+
             // Update detail registry
             newEntry.details.forEach(detail => {
                 detailRegistry.addValueToDetailType(detail.title, detail.value);
@@ -566,17 +563,17 @@ function saveEntryDialog() {
             entry.type = type;
             entry.global = isGlobal;
             entry.description = description;
-            
+
             // Update details (you may need to implement this based on your detail handling)
             // entry.details = ... (handle detail updates)
         }
-        
+
         // Mark as changed and update UI
         markAsChanged();
         renderEntries();
         closeEntryDialog();
         showStatusMessage('Entry saved successfully', 'success');
-        
+
     } catch (error) {
         // Handle any save errors without disabling inputs
         console.error('Error saving entry:', error);
@@ -587,18 +584,18 @@ function saveEntryDialog() {
 function updateCharacterDropdown() {
     const characterSelect = document.getElementById('character-select');
     if (!characterSelect) return; // Dialog not open
-    
+
     const currentValue = characterSelect.value;
-    
+
     // Clear and repopulate
     characterSelect.innerHTML = '';
-    
+
     // Add default option
     const defaultOption = document.createElement('option');
     defaultOption.value = '';
     defaultOption.textContent = 'Select a character...';
     characterSelect.appendChild(defaultOption);
-    
+
     // Add character entries
     const characterEntries = entries.filter(entry => entry.type.toLowerCase() === 'character');
     characterEntries.forEach(entry => {
@@ -607,7 +604,7 @@ function updateCharacterDropdown() {
         option.textContent = entry.title;
         characterSelect.appendChild(option);
     });
-    
+
     // Try to restore previous selection if it still exists
     if (currentValue && characterEntries.some(entry => entry.title === currentValue)) {
         characterSelect.value = currentValue;
@@ -619,7 +616,7 @@ function updateCharacterDropdown() {
 function renderDetailsInDialog() {
     const detailsContainer = document.getElementById('details-container');
     detailsContainer.innerHTML = '';
-    
+
     if (currentEditingEntry.details.length === 0) {
         const emptyState = document.createElement('div');
         emptyState.className = 'empty-state';
@@ -627,7 +624,7 @@ function renderDetailsInDialog() {
         detailsContainer.appendChild(emptyState);
         return;
     }
-    
+
     currentEditingEntry.details.forEach((detail, index) => {
         const detailItem = document.createElement('div');
         detailItem.className = 'detail-display-item';
@@ -641,19 +638,19 @@ function renderDetailsInDialog() {
                 <button type="button" class="detail-remove">Remove</button>
             </div>
         `;
-        
+
         // Add edit functionality
         detailItem.querySelector('.detail-edit').addEventListener('click', function() {
             openDetailDialog(index);
         });
-        
+
         // Add remove functionality
         detailItem.querySelector('.detail-remove').addEventListener('click', function() {
             currentEditingEntry.removeDetail(index);
             renderDetailsInDialog();
             markAsChanged();
         });
-        
+
         detailsContainer.appendChild(detailItem);
     });
 }
@@ -667,29 +664,29 @@ function addDetailField() {
 // New function to open detail dialog
 function openDetailDialog(detailIndex = -1) {
     currentDetailIndex = detailIndex;
-    
+
     // Reset form
     document.getElementById('detail-title-input').value = '';
     document.getElementById('detail-text-input').value = '';
     document.getElementById('detail-option-input').value = '';
     document.getElementById('value-type-text').checked = true;
     showTextField();
-    
+
     // If editing existing detail
     if (detailIndex >= 0 && currentEditingEntry.details[detailIndex]) {
         const detail = currentEditingEntry.details[detailIndex];
         document.getElementById('detail-title-input').value = detail.title;
         document.getElementById('detail-text-input').value = detail.value;
     }
-    
+
     // Populate dropdowns
     populateDetailTitleDropdown();
     populateDetailOptionDropdown();
-    
+
     // Setup combobox functionality
     setupDetailTitleCombobox();
     setupDetailOptionCombobox();
-    
+
     // Show dialog
     document.getElementById('detail-dialog-overlay').classList.add('show');
 }
@@ -705,13 +702,13 @@ function saveDetailDialog() {
     const title = document.getElementById('detail-title-input').value.trim();
     const valueType = document.querySelector('input[name="value-type"]:checked').value;
     let value = '';
-    
+
     if (valueType === 'text') {
         value = document.getElementById('detail-text-input').value.trim();
     } else {
         value = document.getElementById('detail-option-input').value.trim();
     }
-    
+
     if (!title || !value) {
         alert('Please fill in both title and value fields.');
         return;
@@ -730,7 +727,7 @@ function saveDetailDialog() {
         // Update existing detail
         currentEditingEntry.updateDetail(currentDetailIndex, title, value);
     }
-    
+
     renderDetailsInDialog();
     closeDetailDialog();
     markAsChanged();
@@ -751,10 +748,10 @@ function showComboboxField() {
 function populateDetailTitleDropdown() {
     const dropdown = document.getElementById('detail-title-dropdown');
     dropdown.innerHTML = '';
-    
+
     // Get titles from the detail registry
     const titles = detailRegistry.getDetailTitles();
-    
+
     titles.forEach(title => {
         const option = document.createElement('div');
         option.className = 'combobox-option';
@@ -762,7 +759,7 @@ function populateDetailTitleDropdown() {
         option.addEventListener('click', function() {
             document.getElementById('detail-title-input').value = title;
             dropdown.classList.remove('show');
-            
+
             // Auto-select value type based on detail type
             const detailType = detailRegistry.getDetailType(title);
             if (detailType) {
@@ -774,7 +771,7 @@ function populateDetailTitleDropdown() {
                     showTextField();
                 }
             }
-            
+
             populateDetailOptionDropdown(); // Update options based on selected title
         });
         dropdown.appendChild(option);
@@ -785,13 +782,13 @@ function populateDetailTitleDropdown() {
 function populateDetailOptionDropdown() {
     const dropdown = document.getElementById('detail-option-dropdown');
     dropdown.innerHTML = '';
-    
+
     const selectedTitle = document.getElementById('detail-title-input').value.trim();
     if (!selectedTitle) return;
-    
+
     // Get values from the detail registry
     const values = detailRegistry.getPossibleValues(selectedTitle);
-    
+
     values.forEach(value => {
         const option = document.createElement('div');
         option.className = 'combobox-option';
@@ -809,13 +806,13 @@ function setupDetailTitleCombobox() {
     const input = document.getElementById('detail-title-input');
     const dropdown = document.getElementById('detail-title-dropdown');
     const dropdownBtn = document.getElementById('detail-title-dropdown-btn');
-    
+
     // Toggle dropdown when button is clicked
     dropdownBtn.addEventListener('click', function(e) {
         e.stopPropagation();
         dropdown.classList.toggle('show');
     });
-    
+
     // Filter options as user types
     input.addEventListener('input', function() {
         const searchTerm = this.value.toLowerCase();
@@ -823,13 +820,13 @@ function setupDetailTitleCombobox() {
         dropdown.classList.add('show');
         populateDetailOptionDropdown(); // Update options when title changes
     });
-    
+
     // Show dropdown when input is focused
     input.addEventListener('focus', function() {
         dropdown.classList.add('show');
         filterDetailTitleOptions(this.value.toLowerCase());
     });
-    
+
     // Hide dropdown when clicking outside
     document.addEventListener('click', function(e) {
         if (!input.contains(e.target) && !dropdownBtn.contains(e.target) && !dropdown.contains(e.target)) {
@@ -843,26 +840,26 @@ function setupDetailOptionCombobox() {
     const input = document.getElementById('detail-option-input');
     const dropdown = document.getElementById('detail-option-dropdown');
     const dropdownBtn = document.getElementById('detail-option-dropdown-btn');
-    
+
     // Toggle dropdown when button is clicked
     dropdownBtn.addEventListener('click', function(e) {
         e.stopPropagation();
         dropdown.classList.toggle('show');
     });
-    
+
     // Filter options as user types
     input.addEventListener('input', function() {
         const searchTerm = this.value.toLowerCase();
         filterDetailOptionOptions(searchTerm);
         dropdown.classList.add('show');
     });
-    
+
     // Show dropdown when input is focused
     input.addEventListener('focus', function() {
         dropdown.classList.add('show');
         filterDetailOptionOptions(this.value.toLowerCase());
     });
-    
+
     // Hide dropdown when clicking outside
     document.addEventListener('click', function(e) {
         if (!input.contains(e.target) && !dropdownBtn.contains(e.target) && !dropdown.contains(e.target)) {
@@ -875,7 +872,7 @@ function setupDetailOptionCombobox() {
 function filterDetailTitleOptions(searchTerm) {
     const dropdown = document.getElementById('detail-title-dropdown');
     const options = dropdown.querySelectorAll('.combobox-option');
-    
+
     options.forEach(option => {
         const text = option.textContent.toLowerCase();
         if (text.includes(searchTerm)) {
@@ -889,7 +886,7 @@ function filterDetailTitleOptions(searchTerm) {
 function filterDetailOptionOptions(searchTerm) {
     const dropdown = document.getElementById('detail-option-dropdown');
     const options = dropdown.querySelectorAll('.combobox-option');
-    
+
     options.forEach(option => {
         const text = option.textContent.toLowerCase();
         if (text.includes(searchTerm)) {
@@ -1117,9 +1114,9 @@ function processTextForLinks(text) {
     if (!text || entries.length === 0) {
         return text;
     }
-    
+
     let processedText = text;
-    
+
     // Create a map of entry titles for case-insensitive matching
     const entryTitles = new Map();
     entries.forEach((entry, index) => {
@@ -1128,23 +1125,23 @@ function processTextForLinks(text) {
             index: index
         });
     });
-    
+
     // Sort titles by length (longest first) to avoid partial matches
     const sortedTitles = Array.from(entryTitles.keys()).sort((a, b) => b.length - a.length);
-    
+
     sortedTitles.forEach(lowerTitle => {
         const entryInfo = entryTitles.get(lowerTitle);
         const originalTitle = entryInfo.originalTitle;
         const index = entryInfo.index;
-        
+
         // Create a regex for case-insensitive whole word matching
         const regex = new RegExp(`\\b${originalTitle.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'gi');
-        
+
         processedText = processedText.replace(regex, (match) => {
             return `<a href="#" class="entry-link" data-entry-index="${index}">${match}</a>`;
         });
     });
-    
+
     return processedText;
 }
 
@@ -1152,7 +1149,7 @@ function processTextForLinks(text) {
 function handleEntryLinkClick(event, entryIndex) {
     event.preventDefault();
     event.stopPropagation();
-    
+
     // Find the corresponding entry in the sidebar
     const entryElement = document.querySelector(`[data-index="${entryIndex}"]`);
     if (entryElement) {
@@ -1161,7 +1158,7 @@ function handleEntryLinkClick(event, entryIndex) {
             behavior: 'smooth',
             block: 'center'
         });
-        
+
         // Add a highlight effect
         entryElement.classList.add('highlight-entry');
         setTimeout(() => {
@@ -1174,7 +1171,7 @@ function handleEntryLinkClick(event, entryIndex) {
 function updateTextWithLiveLinks(element, text) {
     const processedHTML = processTextForLinks(text);
     element.innerHTML = processedHTML;
-    
+
     // Add click handlers to all entry links in this element
     const links = element.querySelectorAll('.entry-link');
     links.forEach(link => {
@@ -1216,19 +1213,10 @@ function saveProject() {
         detailRegistry: detailRegistry.toJSON() // Save detail registry
     };
 
-    if (currentFilePath && isElectron()) {
-        // Save to existing file (true overwrite in Electron) - NO DIALOG
-        saveProjectToFile(currentFilePath, projectData);
-    } else if (isElectron()) {
-        // New file - open Save As dialog
-        const filename = `${projectTitle.replace(/[^a-z0-9]/gi, '_').toLowerCase()}.json`;
-        saveProjectAsDialog(projectData, filename);
-    } else {
-        // Browser fallback - download
-        const filename = `${projectTitle.replace(/[^a-z0-9]/gi, '_').toLowerCase()}.json`;
-        downloadProject(filename, projectData);
-        markAsSaved();
-    }
+    // Browser fallback - download
+    const filename = `${projectTitle.replace(/[^a-z0-9]/gi, '_').toLowerCase()}.json`;
+    downloadProject(filename, projectData);
+    markAsSaved();
 }
 
 function saveAsProject() {
@@ -1252,17 +1240,13 @@ function saveAsProject() {
         },
         detailRegistry: detailRegistry.toJSON() // Save detail registry
     };
-    
+
     const filename = `${projectTitle.replace(/[^a-z0-9]/gi, '_').toLowerCase()}.json`;
-    
-    if (isElectron()) {
-        saveProjectAsDialog(projectData, filename);
-    } else {
-        // Browser fallback - download
-        downloadProject(filename, projectData);
-        currentFilePath = filename;
-        markAsSaved();
-    }
+
+    // Browser fallback - download
+    downloadProject(filename, projectData);
+    currentFilePath = filename;
+    markAsSaved();
 }
 
 // Helper function to download project
@@ -1287,10 +1271,10 @@ function downloadProject(filename, projectData = null) {
             }
         };
     }
-    
+
     const jsonString = JSON.stringify(projectData, null, 2);
     const blob = new Blob([jsonString], { type: 'application/json' });
-    
+
     // Create download link
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -1300,64 +1284,43 @@ function downloadProject(filename, projectData = null) {
     a.click();
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
-    
+
     markAsSaved();
 }
 
 function loadProject() {
-    if (isElectron()) {
-        loadProjectDialog();
-    } else {
-        // Browser fallback
-        if (hasUnsavedChanges) {
-            const confirmLoad = confirm('You have unsaved changes. Are you sure you want to load a new project? Your current changes will be lost.');
-            if (!confirmLoad) {
-                return;
-            }
+    // Browser fallback
+    if (hasUnsavedChanges) {
+        const confirmLoad = confirm('You have unsaved changes. Are you sure you want to load a new project? Your current changes will be lost.');
+        if (!confirmLoad) {
+            return;
         }
-        document.getElementById('load-file-input').click();
     }
+    document.getElementById('load-file-input').click();
 }
 
 // Helper function to extract filename from path
 function getBasename(filePath) {
-    if (isElectron()) {
-        try {
-            const path = window.require('path');
-            return path.basename(filePath);
-        } catch (error) {
-            // Fallback if path module fails
-            return filePath.split(/[\\/]/).pop();
-        }
-    } else {
-        return filePath.split(/[\\/]/).pop();
-    }
+    return filePath.split(/[\\/]/).pop();
 }
 
 // Update the title to show current filename when applicable
 function updateTitle() {
     const titleElement = document.getElementById('project-title');
     let displayTitle = projectTitle || 'Untitled Project';
-    
+
     if (hasUnsavedChanges) {
         displayTitle += ' *';
     }
-    
+
     titleElement.value = displayTitle;
-    
-    // Update window title in Electron
-    if (isElectron() && currentFilePath) {
-        const filename = getBasename(currentFilePath);
-        document.title = `${displayTitle} - ${filename} - Novel Prompter`;
-    } else {
-        document.title = `${displayTitle} - Novel Prompter`;
-    }
+    document.title = `${displayTitle} - Novel Prompter`;
 }
 
 function handleFileLoad(event) {
     const file = event.target.files[0];
     if (!file) return;
-    
+
     const reader = new FileReader();
     reader.onload = function(e) {
         try {
@@ -1400,7 +1363,7 @@ function loadProjectData(projectData) {
             if (entryData.details && Array.isArray(entryData.details)) {
                 entryData.details.forEach(detailData => {
                     entry.addDetail(detailData.title || '', detailData.value || '');
-                    
+
                     // Register the detail in the registry if not already present
                     if (!detailRegistry.hasDetailType(detailData.title)) {
                         detailRegistry.addDetailType(detailData.title, 'text');
@@ -1412,16 +1375,16 @@ function loadProjectData(projectData) {
             entries.push(entry);
         });
     }
-    
+
     // Load story (existing code remains the same)
     if (projectData.story && projectData.story.chapters && Array.isArray(projectData.story.chapters)) {
         projectData.story.chapters.forEach(chapterData => {
             const chapterIndex = story.addChapter();
             const chapter = story.getChapter(chapterIndex);
-            
+
             // Clear the default scene
             chapter.scenes = [];
-            
+
             // Load scenes
             if (chapterData.scenes && Array.isArray(chapterData.scenes)) {
                 chapterData.scenes.forEach(sceneData => {
@@ -1430,7 +1393,7 @@ function loadProjectData(projectData) {
             }
         });
     }
-    
+
     // Load system prompt data
     if (projectData.systemPrompt) {
         systemPrompt.update(
@@ -1443,21 +1406,16 @@ function loadProjectData(projectData) {
             projectData.systemPrompt.character || ""
         );
     }
-    
-    // Keep currentFilePath as set by the loading function
-    // In Electron, this will be the actual file path
-    // In browser mode, this will remain null (which is correct)
-    if (!isElectron()) {
-        currentFilePath = null; // Only reset in browser mode
-    }
-    
+
+    currentFilePath = null; // Only reset in browser mode
+
     // Re-render everything
     renderEntries();
     renderStory();
-    
+
     // Mark as saved since we just loaded
     markAsSaved();
-    
+
     // Clear file input
     document.getElementById('load-file-input').value = '';
 }
@@ -1479,24 +1437,24 @@ function openSystemPromptDialog() {
     document.getElementById('system-prompt-text').value = systemPrompt.systemPrompt;
     document.getElementById('style-guide-text').value = systemPrompt.styleGuide;
     document.getElementById('story-genre-input').value = systemPrompt.storyGenre;
-    
+
     // Populate genre dropdown
     populateGenreDropdown();
-    
+
     // Populate new dropdowns
     populateSystemPromptDropdowns();
-    
+
     // Set current values for new dropdowns
     document.getElementById('tense-select').value = systemPrompt.tense;
     document.getElementById('language-select').value = systemPrompt.language;
     document.getElementById('point-of-view-select').value = systemPrompt.pointOfView;
-    
+
     // Update character dropdown with current entries
     updateCharacterDropdown();
-    
+
     // Setup combobox functionality
     setupGenreCombobox();
-    
+
     // Show dialog
     document.getElementById('system-prompt-overlay').classList.add('show');
 }
@@ -1528,7 +1486,7 @@ function saveSystemPromptDialog() {
         document.getElementById('point-of-view-select').value,
         document.getElementById('character-select').value
     );
-    
+
     closeSystemPromptDialog();
     markAsChanged(); // Add this line
 }
@@ -1536,7 +1494,7 @@ function saveSystemPromptDialog() {
 function populateGenreDropdown() {
     const dropdown = document.getElementById('genre-dropdown');
     dropdown.innerHTML = '';
-    
+
     SystemPrompt.getGenres().forEach(genre => {
         const option = document.createElement('div');
         option.className = 'combobox-option';
@@ -1553,17 +1511,17 @@ function setupGenreCombobox() {
     const input = document.getElementById('story-genre-input');
     const dropdown = document.getElementById('genre-dropdown');
     const dropdownBtn = document.getElementById('genre-dropdown-btn');
-    
+
     // Remove existing event listeners to avoid duplicates
     const newInput = input.cloneNode(true);
     const newDropdownBtn = dropdownBtn.cloneNode(true);
     input.parentNode.replaceChild(newInput, input);
     dropdownBtn.parentNode.replaceChild(newDropdownBtn, dropdownBtn);
-    
+
     // Get fresh references
     const freshInput = document.getElementById('story-genre-input');
     const freshDropdownBtn = document.getElementById('genre-dropdown-btn');
-    
+
     // Toggle dropdown when button is clicked
     freshDropdownBtn.addEventListener('click', function(e) {
         e.stopPropagation();
@@ -1572,32 +1530,32 @@ function setupGenreCombobox() {
             filterGenreOptions('');
         }
     });
-    
+
     // Filter options as user types
     freshInput.addEventListener('input', function() {
         const searchTerm = this.value.toLowerCase();
         filterGenreOptions(searchTerm);
         dropdown.classList.add('show');
     });
-    
+
     // Show dropdown when input is focused
     freshInput.addEventListener('focus', function() {
         dropdown.classList.add('show');
         filterGenreOptions(this.value.toLowerCase());
     });
-    
+
     // Hide dropdown when clicking outside
     document.addEventListener('click', function(e) {
         if (!freshInput.contains(e.target) && !freshDropdownBtn.contains(e.target) && !dropdown.contains(e.target)) {
             dropdown.classList.remove('show');
         }
     });
-    
+
     // Handle keyboard navigation
     freshInput.addEventListener('keydown', function(e) {
         const options = dropdown.querySelectorAll('.combobox-option:not([style*="display: none"])');
         let highlighted = dropdown.querySelector('.combobox-option.highlighted');
-        
+
         if (e.key === 'ArrowDown') {
             e.preventDefault();
             if (!dropdown.classList.contains('show')) {
@@ -1605,7 +1563,7 @@ function setupGenreCombobox() {
                 filterGenreOptions(this.value.toLowerCase());
                 return;
             }
-            
+
             if (!highlighted) {
                 if (options.length > 0) options[0].classList.add('highlighted');
             } else {
@@ -1645,10 +1603,10 @@ function setupGenreCombobox() {
 function filterGenreOptions(searchTerm) {
     const dropdown = document.getElementById('genre-dropdown');
     const options = dropdown.querySelectorAll('.combobox-option');
-    
+
     // Clear previous highlighting
     options.forEach(option => option.classList.remove('highlighted'));
-    
+
     options.forEach(option => {
         const text = option.textContent.toLowerCase();
         if (text.includes(searchTerm)) {
@@ -1662,7 +1620,7 @@ function filterGenreOptions(searchTerm) {
 function populateEntryTypeDropdown() {
     const dropdown = document.getElementById('type-dropdown');
     dropdown.innerHTML = '';
-    
+
     Entry.getEntryTypes().forEach(type => {
         const option = document.createElement('div');
         option.className = 'combobox-option';
@@ -1681,17 +1639,17 @@ function setupEntryTypeCombobox() {
     const dropdown = document.getElementById('type-dropdown');
     const dropdownBtn = document.getElementById('type-dropdown-btn');
     const container = document.querySelector('.combobox-container');
-    
+
     // Remove existing event listeners to avoid duplicates
     const newInput = input.cloneNode(true);
     const newDropdownBtn = dropdownBtn.cloneNode(true);
     input.parentNode.replaceChild(newInput, input);
     dropdownBtn.parentNode.replaceChild(newDropdownBtn, dropdownBtn);
-    
+
     // Get fresh references
     const freshInput = document.getElementById('dialog-type-input');
     const freshDropdownBtn = document.getElementById('type-dropdown-btn');
-    
+
     // Toggle dropdown when button is clicked
     freshDropdownBtn.addEventListener('click', function(e) {
         e.preventDefault();
@@ -1702,7 +1660,7 @@ function setupEntryTypeCombobox() {
             freshInput.focus();
         }
     });
-    
+
     // Filter options as user types
     freshInput.addEventListener('input', function() {
         const searchTerm = this.value.toLowerCase();
@@ -1711,18 +1669,18 @@ function setupEntryTypeCombobox() {
             dropdown.classList.add('show');
         }
     });
-    
+
     // Show dropdown when input is focused
     freshInput.addEventListener('focus', function() {
         dropdown.classList.add('show');
         filterEntryTypeOptions(this.value.toLowerCase());
     });
-    
+
     // Prevent dropdown from closing when clicking inside it
     dropdown.addEventListener('click', function(e) {
         e.stopPropagation();
     });
-    
+
     // Hide dropdown when clicking outside - use a more reliable method
     document.addEventListener('click', function(e) {
         // Check if the click is outside the entire combobox container
@@ -1730,12 +1688,12 @@ function setupEntryTypeCombobox() {
             dropdown.classList.remove('show');
         }
     });
-    
+
     // Handle keyboard navigation
     freshInput.addEventListener('keydown', function(e) {
         const options = dropdown.querySelectorAll('.combobox-option:not(.hidden)');
         let highlighted = dropdown.querySelector('.combobox-option.highlighted');
-        
+
         if (e.key === 'ArrowDown') {
             e.preventDefault();
             if (!dropdown.classList.contains('show')) {
@@ -1743,7 +1701,7 @@ function setupEntryTypeCombobox() {
                 filterEntryTypeOptions(this.value.toLowerCase());
                 return;
             }
-            
+
             if (!highlighted) {
                 if (options.length > 0) options[0].classList.add('highlighted');
             } else {
@@ -1783,10 +1741,10 @@ function setupEntryTypeCombobox() {
 function filterEntryTypeOptions(searchTerm) {
     const dropdown = document.getElementById('type-dropdown');
     const options = dropdown.querySelectorAll('.combobox-option');
-    
+
     // Clear previous highlighting
     options.forEach(option => option.classList.remove('highlighted'));
-    
+
     options.forEach(option => {
         const text = option.textContent.toLowerCase();
         if (text.includes(searchTerm)) {
@@ -1833,18 +1791,18 @@ function populateSystemPromptDropdowns() {
     // Populate Character dropdown
     const characterSelect = document.getElementById('character-select');
     characterSelect.innerHTML = '';
-    
+
     // Add default option
     const defaultOption = document.createElement('option');
     defaultOption.value = '';
     defaultOption.textContent = 'Select a character...';
     characterSelect.appendChild(defaultOption);
-    
+
     // Add character entries
-    const characterEntries = entries.filter(entry => 
+    const characterEntries = entries.filter(entry =>
         entry.type.toLowerCase() === 'character'
     );
-    
+
     characterEntries.forEach(entry => {
         const option = document.createElement('option');
         option.value = entry.title;
@@ -1856,10 +1814,10 @@ function populateSystemPromptDropdowns() {
 function generatePromptForScene(chapterIndex, sceneIndex) {
     const chapter = story.getChapter(chapterIndex);
     const scene = chapter.getScene(sceneIndex);
-    
+
     // Generate the actual prompt content
     const promptText = generateFullPrompt(chapterIndex, sceneIndex);
-    
+
     // Show the prompt in the dialog
     showPromptDialog(promptText);
 }
@@ -1868,48 +1826,48 @@ function generateFullPrompt(chapterIndex, sceneIndex) {
     // Get the scene information
     const chapter = story.getChapter(chapterIndex);
     const scene = chapter.getScene(sceneIndex);
-    
+
     let promptParts = [];
-    
+
     // 1-7. All existing prompt parts (system prompt, style guide, etc.)
     if (systemPrompt.systemPrompt && systemPrompt.systemPrompt.trim()) {
         promptParts.push(`<system_prompt>\n    ${systemPrompt.systemPrompt}\n</system_prompt>`);
     }
-    
+
     if (systemPrompt.styleGuide && systemPrompt.styleGuide.trim()) {
         promptParts.push(`<style_guide>\n    ${systemPrompt.styleGuide}\n</style_guide>`);
     }
-    
+
     if (systemPrompt.storyGenre && systemPrompt.storyGenre.trim()) {
         promptParts.push(`<genre>${systemPrompt.storyGenre}</genre>`);
     }
-    
+
     if (systemPrompt.tense && systemPrompt.tense.trim()) {
         promptParts.push(`<tense>${systemPrompt.tense}</tense>`);
     }
-    
+
     if (systemPrompt.language && systemPrompt.language.trim()) {
         promptParts.push(`<language>${systemPrompt.language}</language>`);
     }
-    
+
     if (systemPrompt.pointOfView && systemPrompt.pointOfView.trim()) {
         promptParts.push(`<point_of_view>${systemPrompt.pointOfView}</point_of_view>`);
     }
-    
+
     if (systemPrompt.character && systemPrompt.character.trim()) {
         promptParts.push(`<character_perspective>${systemPrompt.character}</character_perspective>`);
     }
-    
+
     // 8. Collect scene summaries and extract highlighted entries
     const previousScenes = [];
     let allSceneSummaries = "";
-    
+
     for (let chapterIdx = 0; chapterIdx <= chapterIndex; chapterIdx++) {
         const currentChapter = story.getChapter(chapterIdx);
         if (!currentChapter) continue;
-        
+
         const maxSceneIdx = (chapterIdx < chapterIndex) ? currentChapter.scenes.length : sceneIndex;
-        
+
         for (let sceneIdx = 0; sceneIdx < maxSceneIdx; sceneIdx++) {
             const prevScene = currentChapter.getScene(sceneIdx);
             if (prevScene && prevScene.summary && prevScene.summary.trim()) {
@@ -1922,32 +1880,32 @@ function generateFullPrompt(chapterIndex, sceneIndex) {
             }
         }
     }
-    
+
     if (scene.summary && scene.summary.trim()) {
         allSceneSummaries += scene.summary.trim() + "\n";
     }
-    
+
     // 9. Get highlighted entries and merge with global entries
     const highlightedEntries = extractHighlightedEntries(allSceneSummaries);
     const globalEntries = entries.filter(entry => entry.global);
     const allRelevantEntries = new Map();
-    
+
     // Add highlighted entries first
     highlightedEntries.forEach(entry => {
         allRelevantEntries.set(entry.title, entry);
     });
-    
+
     // Add global entries (ensures global entries are always included)
     globalEntries.forEach(entry => {
         allRelevantEntries.set(entry.title, entry);
     });
-    
+
     const finalEntries = Array.from(allRelevantEntries.values());
-    
+
     // 10. Add character and world information with proper XML formatting
     if (finalEntries.length > 0) {
         promptParts.push("<character_and_world_info>");
-        
+
         finalEntries.forEach(entry => {
             promptParts.push(`    <entry type="${entry.type}">`);
             promptParts.push(`        <title>${entry.title}</title>`);
@@ -1964,10 +1922,10 @@ function generateFullPrompt(chapterIndex, sceneIndex) {
             }
             promptParts.push("    </entry>");
         });
-        
+
         promptParts.push("</character_and_world_info>");
     }
-    
+
     // 11-12. Previous scenes and current scene (same as before)
     if (previousScenes.length > 0) {
         promptParts.push("<previous_scenes>");
@@ -1978,46 +1936,46 @@ function generateFullPrompt(chapterIndex, sceneIndex) {
         });
         promptParts.push("</previous_scenes>");
     }
-    
+
     if (scene.summary && scene.summary.trim()) {
         promptParts.push("<scene_to_write>");
         promptParts.push(`    ${scene.summary}`);
         promptParts.push("</scene_to_write>");
     }
-    
+
     return promptParts.join("\n");
 }
 
 // Helper function to extract highlighted entries from text
 function extractHighlightedEntries(text) {
     if (!text || entries.length === 0) return [];
-    
+
     const foundEntries = new Set(); // Use Set to avoid duplicates
     const highlightedEntries = [];
-    
+
     // Create a map of entry titles for case-insensitive matching
     const entryTitles = new Map();
     entries.forEach((entry, index) => {
         entryTitles.set(entry.title.toLowerCase(), { originalTitle: entry.title, index: index });
     });
-    
+
     // Sort titles by length (longest first) to avoid partial matches
     const sortedTitles = Array.from(entryTitles.keys()).sort((a, b) => b.length - a.length);
-    
+
     sortedTitles.forEach(lowerTitle => {
         const entryInfo = entryTitles.get(lowerTitle);
         const originalTitle = entryInfo.originalTitle;
         const index = entryInfo.index;
-        
+
         // Create a regex for case-insensitive whole word matching
         const regex = new RegExp(`\\b${originalTitle.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'gi');
-        
+
         if (regex.test(text) && !foundEntries.has(index)) {
             foundEntries.add(index);
             highlightedEntries.push(entries[index]);
         }
     });
-    
+
     return highlightedEntries;
 }
 
@@ -2034,21 +1992,21 @@ function closePromptDialog() {
 
 async function copyPromptToClipboard() {
     const promptText = document.getElementById('prompt-text-display').value;
-    
+
     try {
         await navigator.clipboard.writeText(promptText);
-        
+
         // Visual feedback
         const copyBtn = document.getElementById('prompt-copy-btn');
         const originalText = copyBtn.textContent;
         copyBtn.textContent = 'Copied!';
         copyBtn.classList.add('copy-success');
-        
+
         setTimeout(() => {
             copyBtn.textContent = originalText;
             copyBtn.classList.remove('copy-success');
         }, 2000);
-        
+
     } catch (err) {
         console.error('Failed to copy: ', err);
         alert('Failed to copy to clipboard');
@@ -2067,7 +2025,7 @@ function handleDragStart(e) {
 function handleDragOver(e) {
     e.preventDefault();
     e.dataTransfer.dropEffect = 'move';
-    
+
     const targetIndex = parseInt(this.dataset.index);
     if (targetIndex !== draggedIndex) {
         this.classList.add('drag-over');
@@ -2077,14 +2035,14 @@ function handleDragOver(e) {
 function handleDrop(e) {
     e.preventDefault();
     const targetIndex = parseInt(this.dataset.index);
-    
+
     if (draggedIndex !== null && targetIndex !== draggedIndex) {
         // Reorder entries array
         const draggedEntry = entries.splice(draggedIndex, 1)[0];
         entries.splice(targetIndex, 0, draggedEntry);
         renderEntries();
     }
-    
+
     // Clear drag states
     document.querySelectorAll('.entry-item').forEach(item => {
         item.classList.remove('drag-over');
@@ -2187,11 +2145,11 @@ function showStatusMessage(message, type = "info", duration = 2000) {
         `;
         document.body.appendChild(statusElement);
     }
-    
+
     // Set message and style based on type
     statusElement.textContent = message;
     statusElement.className = `status-${type}`;
-    
+
     // Apply styles based on type
     switch(type) {
         case "success":
@@ -2206,16 +2164,16 @@ function showStatusMessage(message, type = "info", duration = 2000) {
         default: // info
             statusElement.classList.add('status-info');
     }
-    
+
     // Show and auto-hide
     statusElement.style.opacity = "1";
     statusElement.style.transform = "translateX(0)";
-    
+
     // Clear any existing timeout
     if (statusElement.hideTimeout) {
         clearTimeout(statusElement.hideTimeout);
     }
-    
+
     statusElement.hideTimeout = setTimeout(() => {
         statusElement.style.opacity = "0";
         statusElement.style.transform = "translateX(100%)";
@@ -2225,96 +2183,6 @@ function showStatusMessage(message, type = "info", duration = 2000) {
             }
         }, 300);
     }, duration);
-}
-
-// Check if we're running in Electron
-function isElectron() {
-    return typeof window !== 'undefined' && window.process && window.process.type;
-}
-
-// Electron-specific file operations
-async function saveProjectToFile(filePath, projectData) {
-    if (!isElectron()) {
-        showStatusMessage("File system access not available in browser mode", "error");
-        return false;
-    }
-
-    try {
-        const content = JSON.stringify(projectData, null, 2);
-        const { ipcRenderer } = window.require('electron');
-        const result = await ipcRenderer.invoke('save-file', filePath, content);
-        
-        if (result.success) {
-            currentFilePath = result.filePath;
-            markAsSaved();
-            showStatusMessage("Project saved successfully!", "success");
-            return true;
-        } else {
-            showStatusMessage("Failed to save: " + result.error, "error");
-            return false;
-        }
-    } catch (error) {
-        showStatusMessage("Save error: " + error.message, "error");
-        return false;
-    }
-}
-
-async function saveProjectAsDialog(projectData, defaultName) {
-    if (!isElectron()) {
-        // Fallback to download for browser mode
-        downloadProject(defaultName, projectData);
-        return true;
-    }
-
-    try {
-        const content = JSON.stringify(projectData, null, 2);
-        const { ipcRenderer } = window.require('electron');
-        const result = await ipcRenderer.invoke('save-file-as', content, defaultName);
-        
-        if (result.success) {
-            currentFilePath = result.filePath;
-            markAsSaved();
-            showStatusMessage("Project saved as: " + getBasename(result.filePath), "success");
-            return true;
-        } else if (result.error !== 'Save cancelled') {
-            showStatusMessage("Failed to save: " + result.error, "error");
-        }
-        return false;
-    } catch (error) {
-        showStatusMessage("Save error: " + error.message, "error");
-        return false;
-    }
-}
-
-async function loadProjectDialog() {
-    if (hasUnsavedChanges) {
-        const confirmLoad = confirm('You have unsaved changes. Are you sure you want to load a new project? Your current changes will be lost.');
-        if (!confirmLoad) {
-            return;
-        }
-    }
-
-    if (!isElectron()) {
-        // Fallback to file input for browser mode
-        document.getElementById('load-file-input').click();
-        return;
-    }
-
-    try {
-        const { ipcRenderer } = window.require('electron');
-        const result = await ipcRenderer.invoke('load-file');
-        
-        if (result.success) {
-            const projectData = JSON.parse(result.content);
-            currentFilePath = result.filePath;
-            loadProjectData(projectData);
-            showStatusMessage("Project loaded: " + getBasename(result.filePath), "success");
-        } else if (result.error !== 'Load cancelled') {
-            showStatusMessage("Failed to load: " + result.error, "error");
-        }
-    } catch (error) {
-        showStatusMessage("Load error: " + error.message, "error");
-    }
 }
 
 function exportStory() {
@@ -2335,13 +2203,13 @@ function generateStoryText() {
     if (story.chapters.length === 0) {
         return "No story content available.";
     }
-    
+
     let storyText = "";
-    
+
     story.chapters.forEach((chapter, chapterIndex) => {
         // Add chapter heading
         storyText += `Chapter ${chapterIndex + 1}\n\n`;
-        
+
         // Add scenes for this chapter
         chapter.scenes.forEach((scene, sceneIndex) => {
             if (scene.text && scene.text.trim()) {
@@ -2352,13 +2220,13 @@ function generateStoryText() {
                 }
             }
         });
-        
+
         // Add double line break after each chapter (except the last chapter)
         if (chapterIndex < story.chapters.length - 1) {
             storyText += "\n\n\n\n";
         }
     });
-    
+
     return storyText;
 }
 
@@ -2366,16 +2234,16 @@ function copyExportToClipboard() {
     const exportText = document.getElementById('export-text');
     exportText.select();
     exportText.setSelectionRange(0, 99999);
-    
+
     try {
         document.execCommand('copy');
-        
+
         // Visual feedback
         const copyBtn = document.getElementById('export-copy-btn');
         const originalText = copyBtn.textContent;
         copyBtn.textContent = 'Copied!';
         copyBtn.classList.add('copy-success');
-        
+
         setTimeout(() => {
             copyBtn.textContent = originalText;
             copyBtn.classList.remove('copy-success');
@@ -2389,9 +2257,9 @@ function copyExportToClipboard() {
 function toggleSidebar() {
     const entriesPanel = document.getElementById('entries-panel');
     const collapseBtn = document.getElementById('collapse-sidebar-btn');
-    
+
     entriesPanel.classList.toggle('collapsed');
-    
+
     // Update button text based on state
     if (entriesPanel.classList.contains('collapsed')) {
         collapseBtn.textContent = '→';
@@ -2406,10 +2274,10 @@ function toggleSidebar() {
 function generateIdeaPromptForScene(chapterIndex, sceneIndex) {
     const chapter = story.getChapter(chapterIndex);
     const scene = chapter.getScene(sceneIndex);
-    
+
     // Generate the idea brainstorming prompt
     const ideaPromptText = generateIdeaBrainstormingPrompt(chapterIndex, sceneIndex);
-    
+
     // Show the prompt in the dialog
     showPromptDialog(ideaPromptText);
 }
@@ -2418,32 +2286,32 @@ function generateIdeaBrainstormingPrompt(chapterIndex, sceneIndex) {
     // Get the scene information
     const chapter = story.getChapter(chapterIndex);
     const scene = chapter.getScene(sceneIndex);
-    
+
     let promptParts = [];
-    
+
     // 1. Basic story context
     if (systemPrompt.storyGenre && systemPrompt.storyGenre.trim()) {
         promptParts.push(`<genre>${systemPrompt.storyGenre}</genre>`);
     }
-    
+
     if (systemPrompt.pointOfView && systemPrompt.pointOfView.trim()) {
         promptParts.push(`<point_of_view>${systemPrompt.pointOfView}</point_of_view>`);
     }
-    
+
     if (systemPrompt.character && systemPrompt.character.trim()) {
         promptParts.push(`<main_character>${systemPrompt.character}</main_character>`);
     }
-    
+
     // 8. Collect scene summaries and extract highlighted entries
     const previousScenes = []
     let allSceneSummaries = "";
-    
+
     for (let chapterIdx = 0; chapterIdx <= chapterIndex; chapterIdx++) {
         const currentChapter = story.getChapter(chapterIdx);
         if (!currentChapter) continue;
-        
+
         const maxSceneIdx = (chapterIdx < chapterIndex) ? currentChapter.scenes.length : sceneIndex;
-        
+
         for (let sceneIdx = 0; sceneIdx < maxSceneIdx; sceneIdx++) {
             const prevScene = currentChapter.getScene(sceneIdx);
             if (prevScene && prevScene.summary && prevScene.summary.trim()) {
@@ -2456,32 +2324,32 @@ function generateIdeaBrainstormingPrompt(chapterIndex, sceneIndex) {
             }
         }
     }
-    
+
     if (scene.summary && scene.summary.trim()) {
         allSceneSummaries += scene.summary.trim() + "\n";
     }
-    
+
     // Get highlighted entries and merge with global entries
     const highlightedEntries = extractHighlightedEntries(allSceneSummaries);
     const globalEntries = entries.filter(entry => entry.global);
     const allRelevantEntries = new Map();
-    
+
     // Add highlighted entries first
     highlightedEntries.forEach(entry => {
         allRelevantEntries.set(entry.title, entry);
     });
-    
+
     // Add global entries (ensures global entries are always included)
     globalEntries.forEach(entry => {
         allRelevantEntries.set(entry.title, entry);
     });
-    
+
     const finalEntries = Array.from(allRelevantEntries.values());
-    
+
     // 10. Add character and world information with proper XML formatting
     if (finalEntries.length > 0) {
         promptParts.push("<character_and_world_info>");
-        
+
         finalEntries.forEach(entry => {
             promptParts.push(`    <entry type="${entry.type}">`);
             promptParts.push(`        <title>${entry.title}</title>`);
@@ -2498,10 +2366,10 @@ function generateIdeaBrainstormingPrompt(chapterIndex, sceneIndex) {
             }
             promptParts.push("    </entry>");
         });
-        
+
         promptParts.push("</character_and_world_info>");
     }
-        
+
     if (previousScenes.length > 0) {
         promptParts.push("<previous_scenes>");
         previousScenes.forEach(sceneInfo => {
@@ -2511,14 +2379,14 @@ function generateIdeaBrainstormingPrompt(chapterIndex, sceneIndex) {
         });
         promptParts.push("</previous_scenes>");
     }
-    
+
     // 4. Current scene if it has content
     if (scene.summary && scene.summary.trim()) {
         promptParts.push("<current_scene_draft>");
         promptParts.push(`    ${scene.summary}`);
         promptParts.push("</current_scene_draft>");
     }
-    
+
     // 5. The brainstorming request
     promptParts.push("<brainstorming_request>");
     promptParts.push("    You are a creative writing assistant helping to brainstorm ideas for the next scene in this story.");
@@ -2533,7 +2401,7 @@ function generateIdeaBrainstormingPrompt(chapterIndex, sceneIndex) {
     promptParts.push("    Please provide creative, specific suggestions that fit the genre and tone.");
     promptParts.push("    Focus on actionable ideas that could be developed into a full scene.");
     promptParts.push("</brainstorming_request>");
-    
+
     return promptParts.join("\n");
 }
 
@@ -2542,16 +2410,16 @@ function deleteChapter(chapterIndex) {
         showStatusMessage('Invalid chapter index', 'error');
         return;
     }
-    
+
     const chapter = story.chapters[chapterIndex];
     const sceneCount = chapter.scenes.length;
     const chapterNumber = chapterIndex + 1;
-    
+
     let message = `Are you sure you want to delete Chapter ${chapterNumber}?`;
     if (sceneCount > 0) {
         message += ` This will also delete ${sceneCount} scene${sceneCount > 1 ? 's' : ''}.`;
     }
-    
+
     showGenericConfirmationDialog(
         "Delete Chapter",
         message,
@@ -2574,16 +2442,16 @@ function deleteScene(chapterIndex, sceneIndex) {
         showStatusMessage('Invalid chapter index', 'error');
         return;
     }
-    
+
     const chapter = story.chapters[chapterIndex];
     if (sceneIndex < 0 || sceneIndex >= chapter.scenes.length) {
         showStatusMessage('Invalid scene index', 'error');
         return;
     }
-    
+
     const chapterNumber = chapterIndex + 1;
     const sceneNumber = sceneIndex + 1;
-    
+
     showGenericConfirmationDialog(
         "Delete Scene",
         `Are you sure you want to delete Scene ${sceneNumber} from Chapter ${chapterNumber}?`,
@@ -2609,27 +2477,7 @@ function showUnsavedChangesDialog() {
             // User confirmed - close anyway
             hasUnsavedChanges = false; // Prevent the dialog from showing again
             closeGenericConfirmationDialog();
-            
-            // Close the app immediately
-            if (isElectron()) {
-                // Use the modern Electron API via IPC
-                if (window.electronAPI && window.electronAPI.closeWindow) {
-                    window.electronAPI.closeWindow();
-                } else {
-                    // Fallback: try to use window.close() or force close
-                    try {
-                        window.close();
-                    } catch (e) {
-                        // If window.close() fails, try to force quit
-                        if (window.electronAPI && window.electronAPI.quit) {
-                            window.electronAPI.quit();
-                        }
-                    }
-                }
-            } else {
-                // In browser, close the tab/window
-                window.close();
-            }
+            window.close();
         }
     );
 }
@@ -2641,7 +2489,7 @@ function updateStats() {
     if (entryCountElement) {
         entryCountElement.textContent = entries.length.toString();
     }
-    
+
     // Update story stats (chapter count)
     const storyStatsElement = document.getElementById('story-stats');
     if (storyStatsElement) {
